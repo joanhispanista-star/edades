@@ -1,93 +1,154 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="utf-8">
 		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
 		<title>Edades</title>
+		<!--
+		El cascaron de la pagina del juego (5-dic-2026): lo que se ve mientras baja y arranca.
+		Es el de fabrica de Godot 4.7 (misc/dist/html/full-size.html) con cuatro cambios:
+		1. En español y con lo que de verdad pasa: «Bajando el juego… 40 %» y despues «Armando
+		   el mundo», con cuanto puede tardar. El de fabrica mostraba el logo de Godot y una
+		   barra llena, y despues la pantalla NEGRA durante casi dos minutos: Joan toco el
+		   enlace, vio eso y creyo que no abria.
+		2. El aviso no se quita cuando el motor arranca sino cuando el juego ya dibujo sus
+		   primeros cuadros: lo avisa Partida llamando a window.edadesListo(). Mientras arma
+		   el mundo la pagina esta ocupada y no se puede cambiar ningun texto: por eso la nota
+		   de «Armando el mundo» se escribe ANTES, y dice que la pagina se queda quieta.
+		3. Los fallos en español y con que hacer: sin WebGL 2, o dibujando sin la tarjeta de
+		   video (SwiftShader), que hace que todo vaya lentisimo.
+		4. Un atajo que le quita a Godot trabajo inutil la primera vez (el primer <script>,
+		   explicado ahi): el primer cuadro bajo de 40 s (o hasta 3 minutos) a unos 9 s.
+		Los tiempos de las notas estan medidos (RETOMAR.md, «El arranque en la web»). Las
+		marcas que empiezan por GODOT_, con el signo de pesos delante, las llena Godot al
+		exportar (export_presets.cfg, html/custom_html_shell). El taller
+		(herramientas/servidor.js) mete su guion justo despues de la etiqueta head de arriba,
+		buscandola letra por letra: tiene que quedar tal cual y ser la unica de la pagina
+		(pruebas/prueba_web.gd lo vigila).
+		-->
 		<style>
 html, body, #canvas {
 	margin: 0;
 	padding: 0;
 	border: 0;
 }
-
 body {
-	color: white;
-	background-color: black;
+	color: #efe3c6;
+	background-color: #17130f;
 	overflow: hidden;
 	touch-action: none;
+	font-family: Georgia, 'Times New Roman', serif;
 }
-
 #canvas {
 	display: block;
 }
-
 #canvas:focus {
 	outline: none;
 }
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
 #status {
-	background-color: #242424;
+	position: absolute;
+	inset: 0;
 	display: flex;
 	flex-direction: column;
 	justify-content: center;
 	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
+	gap: 0.9rem;
+	padding: 1.5rem;
+	box-sizing: border-box;
 	text-align: center;
-	z-index: 1;
+	background: radial-gradient(ellipse at 50% 38%, #3a2e22 0%, #221b15 55%, #120e0b 100%);
+	transition: opacity 0.5s ease;
+	z-index: 2;
+}
+#status.se-va {
+	opacity: 0;
+	pointer-events: none;
+}
+#titulo {
+	font-size: clamp(2.4rem, 8vw, 4.6rem);
+	letter-spacing: 0.32em;
+	margin: 0 0 0 0.32em;
+	font-weight: normal;
+	color: #f2ddb0;
+	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6);
+}
+#lema {
+	font-size: clamp(0.9rem, 2.4vw, 1.15rem);
+	color: #bfae8c;
+	font-style: italic;
+	margin-top: -0.4rem;
+}
+#rueda {
+	width: 2.6rem;
+	height: 2.6rem;
+	margin: 1.2rem 0 0.2rem;
+	border-radius: 50%;
+	border: 0.28rem solid rgba(242, 221, 176, 0.18);
+	border-top-color: #d9a441;
+	animation: girar 1.1s linear infinite;
+	will-change: transform;
+}
+@keyframes girar {
+	to {
+		transform: rotate(360deg);
+	}
+}
+#estado-texto {
+	font-size: clamp(1rem, 2.8vw, 1.3rem);
+	color: #f2e6cc;
+	min-height: 1.5em;
+}
+#status-progress {
+	width: min(26rem, 80vw);
+	height: 0.5rem;
+	appearance: none;
+	-webkit-appearance: none;
+	border: none;
+	border-radius: 0.25rem;
+	background: rgba(242, 221, 176, 0.14);
+	overflow: hidden;
+}
+#status-progress::-webkit-progress-bar {
+	background: rgba(242, 221, 176, 0.14);
+}
+#status-progress::-webkit-progress-value {
+	background: #d9a441;
+}
+#status-progress::-moz-progress-bar {
+	background: #d9a441;
+}
+#estado-nota {
+	max-width: 32rem;
+	font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+	font-size: 0.92rem;
+	line-height: 1.45;
+	color: #cdbd9c;
+}
+#estado-alerta, #status-notice {
+	display: none;
+	max-width: 32rem;
+	font-family: system-ui, 'Segoe UI', Arial, sans-serif;
+	font-size: 0.92rem;
+	line-height: 1.45;
+	border-radius: 0.5rem;
+	padding: 0.8rem 1rem;
+}
+#estado-alerta {
+	background: rgba(217, 164, 65, 0.16);
+	border: 1px solid rgba(217, 164, 65, 0.55);
+	color: #f2e6cc;
+}
+#status-notice {
+	background: #5b3943;
+	border: 1px solid #9b3943;
+	color: #f3e2e2;
+	white-space: pre-line;
+}
+#status.con-error #rueda, #status.con-error #status-progress {
+	display: none;
+}
+#status.con-error #status-notice {
+	display: block;
 }
 		</style>
 		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
@@ -96,123 +157,174 @@ body {
 	</head>
 	<body>
 		<canvas id="canvas">
-			Your browser does not support the canvas tag.
+			Tu navegador no puede mostrar el juego.
 		</canvas>
 
 		<noscript>
-			Your browser does not support JavaScript.
+			Edades necesita JavaScript para funcionar.
 		</noscript>
 
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
+		<div id="status" role="status" aria-live="polite">
+			<h1 id="titulo">EDADES</h1>
+			<div id="lema">De la Edad de Piedra a la Edad de la IA</div>
+			<div id="rueda" aria-hidden="true"></div>
+			<div id="estado-texto">Preparando…</div>
 			<progress id="status-progress"></progress>
+			<div id="estado-nota"></div>
+			<div id="estado-alerta"></div>
 			<div id="status-notice"></div>
 		</div>
 
+		<script>
+// El atajo del primer arranque (7-dic-2026). En Chrome de Windows, WebGL pasa por ANGLE a
+// Direct3D 11 y cada sombreador lo traduce el compilador de Microsoft, en el procesador.
+// Godot (renderizador de compatibilidad) compila de mas: al crear cada material arma una
+// version «de fabrica» con los ciclos de luces omni, de foco y de area encendidos, aunque
+// nunca la usa para dibujar (al dibujar pide la que las trae apagadas, porque este juego no
+// tiene esas luces). En el portatil de Joan esas versiones sumaban de 30 a 55 s (las de los
+// materiales grandes, de 2 a 6 s cada una) y el primer cuadro tardaba de 40 s a 3 minutos,
+// con la pagina en negro.
+// Aqui, antes de compilar, se le apagan esas tres luces a cada sombreador 3D de Godot (los
+// que traen BASE_PASS). Las versiones de fabrica pasan a sumar unos 3 s y las que dibujan
+// no cambian ni una letra: ya traian las tres apagadas (medido: RETOMAR.md, «El arranque
+// en la web»). La luz del sol (DirectionalLight3D) no se toca.
+// OJO: si algun dia el juego pone una OmniLight3D, una SpotLight3D o una luz de area, este
+// atajo las dejaria sin efecto: hay que quitarlo. pruebas/prueba_web.gd lo vigila.
+(function () {
+	if (typeof WebGL2RenderingContext === 'undefined') {
+		return;
+	}
+	const proto = WebGL2RenderingContext.prototype;
+	const original = proto.shaderSource;
+	const APAGAR = ['DISABLE_LIGHT_OMNI', 'DISABLE_LIGHT_SPOT', 'DISABLE_LIGHT_AREA'];
+	// Cuantos sombreadores toco: lo lee herramientas/mide-arranque.js.
+	window.edadesAtajo = 0;
+	proto.shaderSource = function (sombreador, fuente) {
+		if (typeof fuente === 'string' && fuente.startsWith('#version') && /^#define BASE_PASS\s*$/m.test(fuente)) {
+			let mas = '';
+			for (const nombre of APAGAR) {
+				if (!new RegExp('^#define ' + nombre + '\\s*$', 'm').test(fuente)) {
+					mas += '#define ' + nombre + '\n';
+				}
+			}
+			// Justo despues de la primera linea (#version), que tiene que ir antes que todo.
+			const fin = fuente.indexOf('\n') + 1;
+			if (mas !== '' && fin > 0) {
+				fuente = fuente.slice(0, fin) + mas + fuente.slice(fin);
+				window.edadesAtajo++;
+			}
+		}
+		return original.call(this, sombreador, fuente);
+	};
+}());
+		</script>
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13800052,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":13822572,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
+	const capa = document.getElementById('status');
+	const barra = document.getElementById('status-progress');
+	const texto = document.getElementById('estado-texto');
+	const nota = document.getElementById('estado-nota');
+	const alerta = document.getElementById('estado-alerta');
+	const aviso = document.getElementById('status-notice');
+	// Lo que baja de verdad por la red: el servidor lo manda comprimido (unos 24 MB). La
+	// barra de Godot cuenta los archivos ya descomprimidos (unos 53 MB): por eso aqui se
+	// dice el tanto por ciento y no los megas de la barra.
+	const BAJA_MB = 24;
+	let enPantalla = true;
+	let armando = false;
 
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
+	function quitarAviso() {
+		if (!enPantalla) {
 			return;
 		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
+		enPantalla = false;
+		capa.classList.add('se-va');
+		setTimeout(() => capa.remove(), 600);
 	}
+	// La llama el juego (Partida) cuando ya dibujo sus primeros cuadros.
+	window.edadesListo = quitarAviso;
 
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
+	function fallo(err, consejo) {
 		console.error(err);
+		let mensaje = 'Error desconocido.';
 		if (err instanceof Error) {
-			setStatusNotice(err.message);
+			mensaje = err.message;
 		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
+			mensaje = err;
 		}
-		setStatusMode('notice');
-		initializing = false;
+		texto.textContent = 'El juego no pudo abrir.';
+		nota.textContent = consejo || 'Recarga la página. Si vuelve a pasar, ábrelo en Chrome o en Edge al día, en un computador.';
+		aviso.textContent = mensaje;
+		capa.classList.add('con-error');
+		enPantalla = false;
 	}
 
-	const missing = Engine.getMissingFeatures({
+	function alertar(mensaje) {
+		alerta.textContent = mensaje;
+		alerta.style.display = 'block';
+	}
+
+	function armandoElMundo() {
+		if (armando) {
+			return;
+		}
+		armando = true;
+		barra.removeAttribute('value');
+		barra.removeAttribute('max');
+		texto.textContent = 'Armando el mundo…';
+		nota.textContent = 'La primera vez tarda unos diez segundos (en un computador lento, más) y la página se queda quieta mientras tanto. Es normal: no la cierres.';
+	}
+
+	// Sin la tarjeta de video (SwiftShader y parecidos) el navegador dibuja con el
+	// procesador: abre, pero va lentisimo. Se avisa antes, con lo que se puede hacer.
+	try {
+		const gl = document.createElement('canvas').getContext('webgl2');
+		const info = gl && gl.getExtension('WEBGL_debug_renderer_info');
+		const tarjeta = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '';
+		if (/swiftshader|llvmpipe|software|basic render/i.test(tarjeta)) {
+			alertar('Tu navegador está dibujando sin la tarjeta de video, así que el juego va a ir muy lento. En Chrome: Configuración › Sistema › «Usar la aceleración de gráficos cuando esté disponible», y reinícialo.');
+		}
+	} catch (e) {
+		// Si no se puede preguntar, se sigue: lo que falte lo dice Godot abajo.
+	}
+
+	const faltan = Engine.getMissingFeatures({
 		threads: GODOT_THREADS_ENABLED,
 	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
+	if (faltan.length !== 0) {
+		fallo('A este navegador le falta: ' + faltan.join(', '),
+			'Edades necesita un navegador que dibuje en 3D (WebGL 2). Ábrelo en Chrome, Edge o Firefox al día, con la aceleración de gráficos encendida.');
+		return;
 	}
+
+	texto.textContent = 'Bajando el juego…';
+	nota.textContent = 'La primera vez baja unos ' + BAJA_MB + ' MB: con internet lento puede tardar uno o dos minutos.';
+	engine.startGame({
+		'onProgress': function (actual, total) {
+			if (actual > 0 && total > 0) {
+				barra.value = actual;
+				barra.max = total;
+				if (actual >= total) {
+					armandoElMundo();
+				} else {
+					texto.textContent = 'Bajando el juego… ' + Math.floor(100 * actual / total) + ' %';
+				}
+			} else {
+				barra.removeAttribute('value');
+				barra.removeAttribute('max');
+			}
+		},
+	}).then(() => {
+		armandoElMundo();
+		// Por si el juego nunca avisa (un archivo viejo en la memoria del navegador): a
+		// los 3 minutos de arrancar se quita el aviso igual, y se ve lo que haya.
+		setTimeout(quitarAviso, 180000);
+	}, (err) => fallo(err));
 }());
 		</script>
 	</body>
